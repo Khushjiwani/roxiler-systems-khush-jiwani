@@ -1,0 +1,38 @@
+# Render deployment manifest for roxiler-store-rating
+# This file defines a PostgreSQL database, backend web service, and frontend static site.
+
+services:
+  - type: web_service
+    name: roxiler-backend
+    env: node
+    branch: main
+    root: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: starter
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_DIALECT
+        value: postgres
+      - key: DATABASE_URL
+        fromDatabase: roxiler-db
+      - key: JWT_SECRET
+        value: changeme12345
+
+  - type: static_site
+    name: roxiler-frontend
+    env: static
+    branch: main
+    root: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    plan: starter
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://roxiler-backend.onrender.com
+
+databases:
+  - name: roxiler-db
+    plan: starter
+    region: oregon
